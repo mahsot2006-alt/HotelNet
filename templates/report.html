@@ -1,0 +1,19 @@
+<!doctype html><html lang="kk"><meta charset="utf-8"><title>HotelNet Security • Есеп</title>
+<style>body{font:15px/1.55 Arial;color:#142538;max-width:1050px;margin:3% auto;padding:20px}article{break-inside:avoid;border-top:2px solid #17887f}small{color:#425267;display:block;overflow-wrap:anywhere}h2{font-size:18px}meter{width:200px}summary{cursor:pointer}@media print{details{display:block}}</style>
+<h1>HotelNet Security • Сынақ есебі</h1>{{t}}
+<p>Қонақүй Wi-Fi желісі. Сәтті нәтиже шабуылдың модельде іске асқанын білдіреді. WPA3 тәжірибесі үшін үйлесімді жабдық қажет. Python функциясының орындалу ұзақтығы өлшенді. GPU қолданылмады. PSK болжамы шартты, нақты пароль тексерілмеді. Әр сынақтың уақыт шегі модельдік секундпен берілген.</p>
+<h2>Ағымдағы индекс · {{assessment[0]}}/100</h2><p>{{assessment[1]|join(' ')}}</p>
+{% for group in rows|groupby('batch') %}
+{% set before=group.list|selectattr('phase','equalto','Бұрын')|list %}
+{% set after=group.list|selectattr('phase','equalto','Қазір')|list %}
+<h2>Топ {{group.grouper}} · {{group.list[0].t}}</h2>
+<p>Сәтті шабуылдар саны бұрын {{before|selectattr('success')|list|length}}/{{before|length}}, сынақтан кейін {{after|selectattr('success')|list|length}}/{{after|length}}. {{after[0].tips|join(' ')}}</p>
+{% for r in group.list|reverse %}<article>
+<h2>№ {{r.id}} · {{r.name}} · {{r.phase}} · {{'Сәтті' if r.success else 'Бұғатталды'}}</h2>
+Индекс <meter value="{{r.score}}" max="100"></meter> {{r.score}}/100 · {{r.reason}}<br>
+{{r.samples|length}} өлшем · орташа {{r.mean}} мкс · {{r.samples|join(' / ')}} мкс
+<br>{% if r.estimate is not none %}Болжам {{r.estimate}} с · {% endif %}Модельде {{r.simulated}} с
+<small>{% for k,v in r.machine.items() %}{{k}} {{v}} · {% endfor %}</small>
+<small>Wi-Fi {{r.settings.mode}} · VLAN {{'бар' if r.settings.vlan else 'жоқ'}} · PMF {{'бар' if r.settings.pmf else 'жоқ'}} · шек {{r.settings.limit}} с</small>
+<details><summary>Баптаулар мен құрылғылар</summary><small>{{r.settings}} • ACL {{r.rules}} • {{r.devices}}</small></details></article>
+{% endfor %}{% else %}Сынақтар жоқ.{% endfor %}</html>

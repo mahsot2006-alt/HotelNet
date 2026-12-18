@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/static/shield.svg"><title>HotelNet Security</title><link rel="stylesheet" href="/static/css/style.css">
+<script defer src="/static/js/chart.umd.js"></script><script defer src="/static/js/app.js"></script></head>
+<body>
+<header><div class="bar"><strong><svg viewBox="0 0 40 44" width="36"><path d="M20 2 37 8V20Q37 33 20 42Q3 33 3 20V8Z" fill="#12383e" stroke="#37edd0" stroke-width="2"/><path d="M10 17Q20 8 30 17M14 22Q20 16 26 22M18 27Q20 25 22 27" stroke="#37edd0" stroke-width="3" fill="none"/></svg>HotelNet <span>Security</span></strong>
+<nav>{% for n in ['Шолу','Желі және ACL','Wi-Fi қорғанысы','Симулятор','Есептер'] %}<button data-tab="{{loop.index0}}">{{n}}</button>{% endfor %}</nav>
+<small class="live"><i></i> Жергілікті режим</small></div></header>
+<main><div class="line"><div><label class="eyebrow">HOTELNET &nbsp; / &nbsp; WI-FI &nbsp; • &nbsp; 01</label><h1 id="title"></h1></div><time id="clock"></time></div>
+<div id="stats" class="stats"></div>
+<div class="workspace"><div id="network" class="panel">
+<div class="line"><h2>Желі топологиясы</h2><button id="add">＋ Құрылғы</button></div>
+<div id="map"></div>
+<div class="line legend"><span>● &nbsp;Қызметкерлер</span><span>● &nbsp;Қонақтар</span><small>Орын ауыстыру үшін сүйреңіз</small></div>
+</div>
+<aside class="panel" id="policy"><h2>Қорғаныс баптаулары</h2><div id="settings"></div>
+<button class="primary" data-go="3">▷ &nbsp; Сынақ жүргізу</button></aside></div>
+<section id="overview"><div class="grid"><article class="panel"><h2>Желі белсенділігі</h2><div class="plot"><canvas id="timeline"></canvas></div></article>
+<article class="panel"><div class="line"><h2>Оқиғалар журналы</h2><small class="live"><i></i> Тікелей</small></div><div id="events"></div></article></div></section>
+<section id="acl"><article class="panel"><div class="line"><h2>Пакетті тексеру</h2><select id="preset"><option value="">Дайын сценарий</option><option>Қонақ → Интернет</option><option>Қонақ → Бухгалтерия</option><option>Қонақ → Камера</option><option>Қызметкер → Интернет</option></select></div>
+<form class="fields" id="packet"><label>Жіберуші<select id="src"></select></label><label>Мақсат<select id="dst"></select></label><label>Хаттама<select id="proto"><option>TCP</option><option>UDP</option></select></label><label>Порт<input id="port" type="number" min="1" max="65535" value="443" required></label><button class="primary">Тексеру</button></form><div id="verdict" aria-live="polite"></div></article>
+<article class="panel"><div class="line"><h2>Қатынасты басқару • ACL</h2><button id="newRule">＋ Ереже</button></div><p>Алғашқы сәйкес ереже қолданылады. Сәйкестік болмаса, пакет бұғатталады. 0 — барлық порт. Бір жергілікті сегменттегі трафик ACL арқылы өтпейді.</p>
+<div class="scroll"><table><thead><tr><th>№</th><th>Көз</th><th>Мақсат</th><th>Хаттама</th><th>Порт</th><th>Шешім</th><th>Реттеу</th></tr></thead><tbody id="rules"></tbody></table></div></article></section>
+<section id="wifi"><div class="grid" id="cards"></div>
+<article class="panel scroll"><h2>Wi-Fi Personal режимдерін салыстыру</h2>
+<table><thead><tr><th>Қасиет</th><th>WPA2-Personal</th><th>WPA3-Personal</th></tr></thead><tbody>
+<tr><td>Шифрлау</td><td>Әдетте AES-CCMP-128</td><td>AES-CCMP-128 қолданылады. AES-GCMP қолдауы профильге тәуелді. GCMP-256 Enterprise 192-биттік режимінде міндетті.</td></tr>
+<tr><td>Кілттер</td><td>Ортақ PSK және төрт сатылы алмасу</td><td>SAE арқылы ортақ кілт келісіліп, одан кейін төрт сатылы алмасу орындалады.</td></tr>
+<tr><td>Офлайн болжау</td><td>Жарамды алмасу жазбасы сөздік болжамдарын тексеруге мүмкіндік береді.</td><td>SAE стандартты жағдайда пассивті жазба бойынша мұндай тексеруге жол бермейді.</td></tr>
+<tr><td>Бұрынғы сеанстардың құпиялығы</td><td>PSK ашылса, жазылған алмасуларға қауіп төнеді.</td><td>SAE бұрынғы сеанс кілттерін құпиясөз кейін ашылса да қорғайды.</td></tr>
+<tr><td>PMF</td><td>Қосымша мүмкіндік</td><td>Міндетті. Байланыс орнағаннан кейін ажырату сияқты кейбір басқару кадрларын қорғайды.</td></tr>
+</tbody></table>
+<h3>Өтпелі режим • WPA2/WPA3</h3><p>Ескі клиенттер PSK қолданады. Ортақ құпиясөздің әлсіздігі мен қорғаныс деңгейін төмендету қаупі сақталады. Симулятор PSK тармағын бағалайды. SAE қосылымында PMF міндетті.</p>
+<h3>Enhanced Open • OWE</h3><p>Құпиясөзсіз қонақ желісінде әр клиенттің радиоарнасын шифрлайды. Кіру нүктесінің түпнұсқалығын растамайды. Бұл WPA3-Personal жүйесінен бөлек режим.</p></article></section>
+<section id="lab"><article class="panel"><h2>Шабуыл сценарийлері</h2><p class="notice">WPA3 әрекеті тек көрнекі модель ретінде көрсетіледі. Нақты эксперимент үшін WPA3 қолдайтын жабдық қажет. Радиожеліге сұрау жіберілмейді.</p>
+<div class="fields" id="choices">{% for n in names %}<button data-case="{{loop.index0}}">{{n}}</button>{% endfor %}</div>
+<div class="grid"><div id="params"></div><div id="common"></div></div>
+<p id="explain"></p><p>Бұрынғы күй — ортақ желі, WPA2, 8 цифрдан тұратын таныс үлгі, PMF пен оқшаулау өшірулі. Қазіргі күй — сіздің баптауларыңыз.</p>
+<div class="fields"><button class="primary" id="run">▷ Сценарийді іске қосу</button><button id="all">Барлығын салыстыру</button><button data-go="4">Есепті ашу →</button></div><div id="outcome" aria-live="polite"></div></article></section>
+<section id="reports"><div class="grid"><article class="panel"><h2>Сәтті шабуылдар • соңғы топ</h2><div class="plot"><canvas id="compare"></canvas></div></article><article class="panel"><h2>Қорытынды және ұсыныстар</h2><div id="summary"></div></article></div>
+<article class="panel"><div class="line"><h2>Тәжірибелер тарихы</h2><div><a href="/export/html">↓ HTML</a> <a href="/export/csv">↓ CSV</a></div></div><p id="hardware"></p>
+<div class="scroll"><table><thead><tr><th>Топ / уақыт</th><th>Сценарий</th><th>Кезең</th><th>Шабуыл</th><th>Индекс</th><th>Қайталау</th><th>Орташа, мкс</th><th>Себеп</th></tr></thead><tbody id="history"></tbody></table></div><p>Соңғы 100 жазба көрсетіледі. Экспортқа барлық жазба кіреді. Микросекундпен Python моделінің орындалуы өлшенеді. Секундпен берілген болжам шартты.</p></article></section>
+<footer>HotelNet Security &nbsp; / &nbsp; Оқу симуляторы &nbsp; • &nbsp; Нақты желіге әсер етпейді</footer></main>
+<dialog id="editor"><form id="device"><h2>Құрылғы</h2><label>Атауы<input id="name" maxlength="25" required></label><label>Түрі<select id="kind"><option value="pc">Компьютер</option><option value="camera">Камера</option><option value="pos">POS</option><option value="phone">Телефон</option><option value="laptop">Ноутбук</option></select></label><label>Тобы<select id="group"><option value="10">10 · Қызметкерлер</option><option value="20">20 · Қонақтар</option></select></label><div class="fields"><button type="button" id="cancel">Бас тарту</button><button class="primary">Сақтау</button></div></form></dialog>
+<div id="toast" role="alert" hidden></div></body></html>
